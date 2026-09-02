@@ -12,6 +12,11 @@ from ..byok_limit import enforce_byok_daily_limit
 from ..constants import ERROR_CODE_INTERNAL, PROVIDER_DAMIA
 from ..errors import McpFsspError
 from ..normalize import hash_person, normalize_fio, parse_birth_date
+from ..person_notice import (
+    FSSP_DEBTS_REGISTRY_RU,
+    FSSP_DEBTS_URL,
+    attach_person_notice,
+)
 from ..schemas import CheckDebtsResponse
 
 if TYPE_CHECKING:
@@ -83,4 +88,10 @@ async def check_individual_debts(
         found_count=response.found,
         latency_ms=latency_ms,
     )
-    return response
+    return attach_person_notice(
+        response,
+        source_registry_ru=FSSP_DEBTS_REGISTRY_RU,
+        source_url=FSSP_DEBTS_URL,
+        data_as_of=None,
+        has_match=response.found > 0,
+    )

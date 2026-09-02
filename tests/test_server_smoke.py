@@ -2,7 +2,7 @@
 
 Проверяем что:
   * сервер импортируется без ошибок;
-  * зарегистрированы все 4 тулза;
+  * зарегистрированы все 5 тулзов;
   * `ping` возвращает структурированный ответ при валидной конфигурации;
   * ошибка тулза превращается в dict с полем `error: True`, а не traceback.
 """
@@ -29,6 +29,7 @@ async def test_tools_registered() -> None:
     names = {t.name for t in tools}
     assert "ping" in names
     assert "check_individual_debts" in names
+    assert "check_debtor_wanted" in names
     assert "check_legal_entity_debts" in names
     assert "get_proceeding_details" in names
 

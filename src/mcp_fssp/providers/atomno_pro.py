@@ -14,7 +14,7 @@ import httpx
 from ..client_base import AbstractProviderClient
 from ..constants import PROVIDER_ATOMNO_PRO
 from ..errors import NotImplementedInPhase, ProRequiredError
-from ..schemas import CheckDebtsResponse, ProceedingDetails
+from ..schemas import CheckDebtsResponse, DebtorWantedResponse, ProceedingDetails
 
 
 _COMING_SOON = (
@@ -79,6 +79,18 @@ class AtomnoProProvider(AbstractProviderClient):
     async def get_proceeding(self, proceeding_id: str) -> ProceedingDetails:
         data = await self._post_json("/proceedings", {"proceeding_id": proceeding_id})
         return ProceedingDetails.model_validate(data)
+
+    async def check_debtor_wanted(
+        self,
+        *,
+        fio: str,
+        birth_date: date,
+    ) -> DebtorWantedResponse:
+        data = await self._post_json(
+            "/debtor-wanted",
+            {"fio": fio, "birth_date": birth_date.isoformat()},
+        )
+        return DebtorWantedResponse.model_validate(data)
 
     async def _post_check(self, path: str, payload: dict[str, Any]) -> CheckDebtsResponse:
         data = await self._post_json(path, payload)

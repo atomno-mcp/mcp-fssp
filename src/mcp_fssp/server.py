@@ -31,6 +31,9 @@ from .context import ServiceContext
 from .errors import McpFsspError, ValidationError
 from .schemas import PingResponse
 from .tools import (
+    check_debtor_wanted as _check_debtor_wanted_impl,
+)
+from .tools import (
     check_individual_debts as _check_individual_impl,
 )
 from .tools import (
@@ -46,7 +49,8 @@ mcp: FastMCP = FastMCP(
     name="mcp-fssp",
     instructions=(
         "MCP-сервер для проверки задолженностей через ФССП РФ. "
-        "Три тулза: check_individual_debts (физ.лицо по ФИО+ДР), "
+        "Тулзы: check_individual_debts (ИП по ФИО+ДР), "
+        "check_debtor_wanted (розыск должника по ФИО+ДР), "
         "check_legal_entity_debts (юр.лицо/ИП по ИНН/ОГРН), "
         "get_proceeding_details (карточка одного ИП). "
         "Текущая фаза — Phase 1, поддерживается провайдер Damia API-ФССП. "
@@ -133,6 +137,37 @@ async def check_individual_debts(
         ctx = await _get_ctx()
         response = await _check_individual_impl(
             ctx, fio=fio, birth_date=birth_date, region=region
+        )
+        return response.model_dump(mode="json")
+    except McpFsspError as exc:
+        return _err(exc)
+
+
+@mcp.tool()
+async def check_debtor_wanted(
+    fio: str,
+    birth_date: str,
+) -> dict[str, Any]:
+    """Проверить розыск должника в банке ФССП (fssp.gov.ru/iss/wanted).
+
+    Запрос содержит ПДн — используйте только в законных целях compliance /
+    due-diligence с согласия субъекта (152-ФЗ).
+
+    Отличается от `check_individual_debts`: здесь ищем именно факт постановки
+    в розыск по исполнительным производствам, а не список открытых ИП.
+
+    Args:
+        fio: ФИО полностью на кириллице. Пример: "Иванов Иван Иванович".
+        birth_date: Дата рождения в формате "YYYY-MM-DD" или "dd.mm.yyyy".
+
+    Returns:
+        Объект с полями `query`, `wanted`, `found`, `not_found`, `records`,
+        `fetched_at`, `source`, `source_url`.
+    """
+    try:
+        ctx = await _get_ctx()
+        response = await _check_debtor_wanted_impl(
+            ctx, fio=fio, birth_date=birth_date
         )
         return response.model_dump(mode="json")
     except McpFsspError as exc:

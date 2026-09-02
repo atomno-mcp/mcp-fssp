@@ -30,6 +30,7 @@ ProviderName = Literal[
     "newdb",
     "api_cloud",
     "self_parser",
+    "fssp_gov",
     "atomno_pro",
     "atomno_pro_cache",
 ]
@@ -153,6 +154,12 @@ class CheckDebtsResponse(_Base):
         default_factory=lambda: datetime.now(tz=timezone.utc)
     )
     source: ProviderName
+    source_registry_ru: str | None = None
+    source_url: str | None = None
+    data_as_of: str | None = None
+    data_as_of_note_ru: str | None = None
+    homonym_warning_ru: str | None = None
+    notice_ru: str | None = None
 
 
 class ProceedingDetails(_Base):
@@ -170,6 +177,70 @@ class ProceedingDetails(_Base):
 # ---------------------------------------------------------------------------
 # Ping-ответ.
 # ---------------------------------------------------------------------------
+
+
+class DebtorWantedQueryEcho(_Base):
+    """Эхо запроса розыска должника."""
+
+    fio: str | None = None
+    birth_date: date | None = None
+
+
+class WantedRecord(_Base):
+    """Одна запись из банка розыска должников ФССП."""
+
+    search_case_number: str = Field(
+        ...,
+        description="Номер розыскного дела, например '13301/77/44/25'.",
+    )
+    search_date: date | None = Field(
+        default=None, description="Дата постановки в розыск."
+    )
+    proceeding_id: str = Field(
+        default="",
+        description="Номер связанного ИП, например '293775/24/77044-ИП'.",
+    )
+    proceeding_date: date | None = Field(
+        default=None, description="Дата возбуждения связанного ИП."
+    )
+    debtor_name: str = Field(..., description="ФИО должника как в реестре ФССП.")
+    debtor_birth_date: date | None = None
+    department_title: str = Field(
+        default="", description="Наименование подразделения приставов."
+    )
+    department_address: str | None = None
+    department_phone: str | None = None
+    fetched_at: datetime
+    source_provider: ProviderName
+
+
+class DebtorWantedResponse(_Base):
+    """Ответ `check_debtor_wanted`."""
+
+    query: DebtorWantedQueryEcho
+    wanted: bool = Field(
+        ...,
+        description="True если найдена хотя бы одна запись в розыске.",
+    )
+    found: int = Field(..., description="Количество найденных записей.")
+    not_found: bool = Field(
+        default=False,
+        description="True если провайдер явно сообщил «нет данных».",
+    )
+    records: list[WantedRecord] = Field(default_factory=list)
+    fetched_at: datetime = Field(
+        default_factory=lambda: datetime.now(tz=timezone.utc)
+    )
+    source: ProviderName
+    source_url: str = Field(
+        default="https://fssp.gov.ru/iss/wanted",
+        description="Первоисточник данных (официальный web-банк ФССП).",
+    )
+    source_registry_ru: str | None = None
+    data_as_of: str | None = None
+    data_as_of_note_ru: str | None = None
+    homonym_warning_ru: str | None = None
+    notice_ru: str | None = None
 
 
 class PingResponse(_Base):

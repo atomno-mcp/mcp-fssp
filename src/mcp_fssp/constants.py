@@ -40,6 +40,7 @@ PROVIDER_CHECKO: Final[str] = "checko"
 PROVIDER_NEWDB: Final[str] = "newdb"
 PROVIDER_API_CLOUD: Final[str] = "api_cloud"
 PROVIDER_SELF_PARSER: Final[str] = "self_parser"
+PROVIDER_FSSP_GOV: Final[str] = "fssp_gov"
 PROVIDER_ATOMNO_PRO: Final[str] = "atomno_pro"
 
 ALL_PROVIDERS: Final[tuple[str, ...]] = (
@@ -123,6 +124,12 @@ CHECKO_BASE_URL: Final[str] = "https://api.checko.ru/v2"
 NEWDB_BASE_URL: Final[str] = "https://newdb.net/fssp/api"
 API_CLOUD_BASE_URL: Final[str] = "https://api-cloud.ru/api/fssp.php"
 
+# Официальный web-банк розыска должников (CAPTCHA, без REST API).
+FSSP_GOV_WANTED_PAGE_URL: Final[str] = "https://fssp.gov.ru/iss/wanted"
+FSSP_GOV_AJAX_BASE: Final[str] = "https://is.fssp.gov.ru"
+FSSP_GOV_WANTED_AJAX_URL: Final[str] = f"{FSSP_GOV_AJAX_BASE}/ajax_search"
+FSSP_GOV_CAPTCHA_URL: Final[str] = f"{FSSP_GOV_AJAX_BASE}/refresh_visual_captcha"
+
 # ---------------------------------------------------------------------------
 # Hosted Pro.
 # ---------------------------------------------------------------------------
@@ -156,3 +163,4 @@ ENV_RPS: Final[str] = "MCP_FSSP_RPS"
 ENV_USER_AGENT: Final[str] = "MCP_FSSP_USER_AGENT"
 ENV_AUDIT_DB: Final[str] = "MCP_FSSP_AUDIT_DB"
 ENV_LOG_LEVEL: Final[str] = "MCP_FSSP_LOG_LEVEL"
+ENV_CAPTCHA_API_KEY: Final[str] = "MCP_FSSP_CAPTCHA_API_KEY"

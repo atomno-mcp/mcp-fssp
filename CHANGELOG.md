@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.8] - 2026-09-02
+
+### Added
+
+- Тул `check_debtor_wanted` — сверка с банком данных розыска должников ФССП.
+- В ответах `check_individual_debts` и `check_debtor_wanted` — источник реестра, точное время нашего обращения и отдельно дата самого реестра (если он её не публикует, так и написано; сегодняшнюю дату вместо даты реестра не подставляем) плюс оговорка про однофамильца, когда есть совпадение. Старые поля не менялись.
+
 ## [0.1.2] - 2026-07-06
 
 ### Changed
