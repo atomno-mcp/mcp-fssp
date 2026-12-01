@@ -21,9 +21,10 @@ import atexit
 import logging
 import os
 import sys
-from typing import Any
+from typing import Annotated, Any
 
 from fastmcp import FastMCP
+from pydantic import Field
 
 from . import __version__
 from .constants import ENV_LOG_LEVEL
@@ -176,19 +177,31 @@ async def check_debtor_wanted(
 
 @mcp.tool()
 async def check_legal_entity_debts(
-    inn: str | None = None,
-    ogrn: str | None = None,
+    inn: Annotated[
+        str | None,
+        Field(description=(
+            "ИНН строкой из 10 цифр для компании или 12 для ИП. При наличии ИНН "
+            "поиск идёт по нему."
+        )),
+    ] = None,
+    ogrn: Annotated[
+        str | None,
+        Field(description=(
+            "ОГРН компании (13 цифр) или ОГРНИП (15 цифр) строкой. Передайте, если "
+            "ИНН неизвестен."
+        )),
+    ] = None,
 ) -> dict[str, Any]:
-    """Проверить открытые исполнительные производства на юр.лицо или ИП-предпринимателя.
+    """Проверить открытые исполнительные производства ФССП компании или ИП по ИНН или
+    ОГРН/ОГРНИП. Передайте один идентификатор. При наличии обоих используется ИНН.
 
-    Args:
-        inn: ИНН (10 цифр для юр.лица или 12 для ИП-предпринимателя).
-        ogrn: ОГРН (13 цифр) или ОГРНИП (15 цифр). Хотя бы один из двух
-            параметров должен быть передан.
+    Запрос на чтение требует ключ настроенного провайдера, например MCP_FSSP_ATOMNO_API_KEY
+    для API ATOMNO. Действуют его лимиты. Результат содержит proceedings, found,
+    источник и доступную дату сведений. not_found=true означает явный ответ провайдера
+    об отсутствии записей. При ошибке источника проверить производства не удалось.
 
-    Returns:
-        Объект с тем же контрактом, что и `check_individual_debts`.
-        В `query` отражается `inn` или `ogrn`. См. SPEC §5.2.
+    Для гражданина по ФИО и дате рождения используйте check_individual_debts. Для карточки
+    известного производства используйте get_proceeding_details.
     """
     try:
         ctx = await _get_ctx()
