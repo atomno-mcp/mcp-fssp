@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 
 async def check_legal_entity_debts(
-    ctx: "ServiceContext",
+    ctx: ServiceContext,
     *,
     inn: str | None = None,
     ogrn: str | None = None,

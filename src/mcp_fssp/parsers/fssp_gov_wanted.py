@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from ..constants import PROVIDER_FSSP_GOV
@@ -124,7 +124,7 @@ def _normalize_record(item: dict[str, Any]) -> WantedRecord:
         ),
         department_address=item.get("department_address") or item.get("osp_address"),
         department_phone=item.get("department_phone") or item.get("osp_phone"),
-        fetched_at=datetime.now(tz=timezone.utc),
+        fetched_at=datetime.now(tz=UTC),
         source_provider=PROVIDER_FSSP_GOV,
     )
 

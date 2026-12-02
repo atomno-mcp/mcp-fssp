@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "atomno-mcp-fssp"
-version = "0.1.8"
-description = "MCP server for Russian FSSP (bailiff service) debt lookups: enforcement proceedings (ИП) for individuals and legal entities via multi-provider fallback."
+version = "0.1.9"
+description = "MCP client for Russian FSSP enforcement proceedings and debtor lookup with configured source access."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

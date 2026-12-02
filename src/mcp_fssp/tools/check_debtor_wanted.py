@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 
 async def check_debtor_wanted(
-    ctx: "ServiceContext",
+    ctx: ServiceContext,
     *,
     fio: str,
     birth_date: str,

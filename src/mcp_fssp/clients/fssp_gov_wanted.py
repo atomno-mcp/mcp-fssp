@@ -32,8 +32,8 @@ from ..constants import (
 )
 from ..errors import CaptchaFailedError, ParseError, ProviderUnavailableError
 from ..normalize import (
-    format_birth_date_damia,
     fio_parts,
+    format_birth_date_damia,
     normalize_fio,
     parse_birth_date,
 )

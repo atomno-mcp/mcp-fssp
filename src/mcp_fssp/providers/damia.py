@@ -1,7 +1,8 @@
 """Провайдер Damia API-ФССП.
 
-Документация (источник [5] SPEC): https://api-fssp.damia.ru
-Endpoints (по состоянию на 2026-04):
+Клиент использует прежний контракт https://api-fssp.damia.ru/api.
+Актуальные методы провайдера описаны на https://damia.ru/apifssp.
+Параметры прежнего контракта:
 
   * GET https://api-fssp.damia.ru/api?fio=...&dataR=dd.mm.yyyy&key=TOKEN
         — поиск по физ.лицу.
@@ -36,11 +37,12 @@ from ..normalize import (
     format_birth_date_damia,
     normalize_fio,
 )
-from ..schemas import CheckDebtsResponse, ProceedingDetails
 from ..parsers.damia import (
     parse_check_response,
     parse_details_response,
 )
+from ..person_notice import FSSP_DEBTS_URL
+from ..schemas import CheckDebtsResponse, ProceedingDetails
 
 logger = logging.getLogger("mcp_fssp.providers.damia")
 
@@ -55,10 +57,11 @@ class DamiaProvider(AbstractProviderClient):
         super().__init__(config)
         if not config.damia_key:
             raise AuthFailedError(
-                "Для провайдера damia не задан токен в MCP_FSSP_DAMIA_KEY.",
+                "Источник DaMIA не настроен. Проверка не выполнена.",
                 hint=(
-                    "Зарегистрируйтесь на https://api-fssp.damia.ru, получите "
-                    "ключ и пропишите его в .env как MCP_FSSP_DAMIA_KEY=..."
+                    "Если у вас есть собственный ключ для прежнего API-ФССП DaMIA, "
+                    "задайте MCP_FSSP_DAMIA_KEY. Сверьте совместимость ключа с DaMIA. "
+                    f"Проверьте вручную в банке данных ФССП {FSSP_DEBTS_URL}"
                 ),
                 details={"env_var": "MCP_FSSP_DAMIA_KEY"},
             )

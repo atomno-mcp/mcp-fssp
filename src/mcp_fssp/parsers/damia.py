@@ -34,7 +34,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -150,7 +150,7 @@ def _proceeding_from_damia_item(item: dict[str, Any]) -> Proceeding:
         bailiff_full_name=prist.get("fio") or prist.get("name"),
         bailiff_email=prist.get("email"),
         case_basis=item.get("ispdoc") or item.get("basis"),
-        fetched_at=datetime.now(tz=timezone.utc),
+        fetched_at=datetime.now(tz=UTC),
         source_provider=PROVIDER_DAMIA,
     )
 

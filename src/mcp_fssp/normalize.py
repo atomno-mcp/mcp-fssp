@@ -265,7 +265,7 @@ def hash_person(fio: str, birth_date: date) -> str:
     Вход: уже нормализованное ФИО (см. `normalize_fio`) + распарсенная дата.
     Возвращает hex-строку 64 символа.
     """
-    payload = f"{fio.lower()}|{birth_date.isoformat()}".encode("utf-8")
+    payload = f"{fio.lower()}|{birth_date.isoformat()}".encode()
     return hashlib.sha256(payload).hexdigest()
 
 

@@ -2,75 +2,46 @@
 
 # mcp-fssp
 
-MCP-сервер ФССП: проверка исполнительных производств по людям, компаниям и ИП — суммы, статусы, данные пристава и основание взыскания. Подключается к Cursor, Claude и любому клиенту MCP.
+MCP-клиент для поиска исполнительных производств и сведений о розыске должников ФССП.
+Поддерживает подключение по MCP к Cursor, Claude Desktop и другим помощникам.
 
-Russian bailiff debt lookup for AI agents.
+Russian bailiff proceedings lookup for MCP clients with configured access.
 
 [![PyPI](https://img.shields.io/pypi/v/atomno-mcp-fssp.svg)](https://pypi.org/project/atomno-mcp-fssp/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-server-blue)](https://modelcontextprotocol.io)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-Покрывает:
+## Доступ к данным
 
-- Физических лиц (по ФИО + дате рождения).
-- Юридических лиц (по ИНН-10 / ОГРН-13).
-- Индивидуальных предпринимателей (по ИНН-12 / ОГРНИП-15).
+**Новые подключения к размещённой услуге Atomno для ФССП пока недоступны.**
+Статус доступа публикуется на [карточке услуги](https://atomno-mcp.ru/mcp/fssp/).
+Для входа в размещённый API используйте ранее выданный действующий ключ Atomno для ФССП.
+Режим `atomno_pro` выбран по умолчанию. Задайте ключ в `MCP_FSSP_ATOMNO_API_KEY`.
 
-Часть семейства MCP-серверов **atomno** для due-diligence по российским контрагентам:
-[`mcp-egrul`](https://github.com/atomno-mcp/mcp-egrul) (реквизиты юр.лиц) ·
-[`mcp-fns-check`](https://github.com/atomno-mcp/mcp-fns-check) (налоговая благонадёжность) ·
-[`mcp-cbr-rates`](https://github.com/atomno-mcp/mcp-cbr-rates) (курсы ЦБ) ·
-**`mcp-fssp`** (долги в ФССП).
+**Собственный ключ DaMIA.** Режим `damia` использует прежний контракт
+`https://api-fssp.damia.ru/api`. Укажите свой совместимый ключ в `MCP_FSSP_DAMIA_KEY`.
+В [текущей документации API-ФССП DaMIA](https://damia.ru/apifssp) указан другой адрес
+и набор методов. Сверьте с провайдером совместимость своего доступа с прежним
+контрактом перед использованием. Исправность актуального контракта этим клиентом
+не подтверждена.
 
-## Зачем
+Без подходящего доступа проверьте сведения вручную в
+[банке исполнительных производств ФССП](https://fssp.gov.ru/iss/ip) или
+[банке розыска должников ФССП](https://fssp.gov.ru/iss/wanted).
+Установка пакета сама по себе доступа к данным не даёт.
 
-Официальный API ФССП (`api-ip.fssp.gov.ru`) **отключён с 10 марта 2022 года** и не планируется к восстановлению. Единственная официальная точка — публичный web-сервис `fssp.gov.ru/iss/ip` с CAPTCHA. Это создаёт нишу: MCP-обёртка с поддержкой нескольких коммерческих провайдеров (Damia / Checko / NewDB / api-cloud) и нормализованной моделью данных.
-
-Главные кейсы:
-
-- **AI-агент в Cursor / Claude Desktop** делает due-diligence контрагента в чате за 30 секунд вместо 10 минут на ручной обход сайта ФССП.
-- **Юристы / банки / скоринг** интегрируют единый `check_*_debts` вызов в свои Python-скрипты или 1С, не разбирая сырые ответы 3-4 разных провайдеров.
-- **Self-host энтузиасты** ставят клиент локально со своим ключом Damia/Checko и работают без зависимости от стороннего SaaS — снимает паранойю об утечке ПДн.
-
-## Quick start
-
-### 1. Установить
+## Установка и запуск
 
 ```bash
-# Через pipx (рекомендуется для CLI):
 pipx install atomno-mcp-fssp
-
-# Или через uv (быстрее):
-uvx atomno-mcp-fssp
-
-# Или классически через pip:
-pip install atomno-mcp-fssp
+atomno-mcp-fssp --version
+atomno-mcp-fssp --help
 ```
 
-### 2. Получить ключ провайдера
-
-Минимум один из:
-
-- **Damia** (https://api-fssp.damia.ru) — основной кандидат для prod. От 7 000 ₽/год за 1 000 запросов; 100 запросов бесплатно на тест.
-- **Checko** (https://api.checko.ru) — до 50 запросов/день бесплатно. Хорош для onboarding.
-- **NewDB** (https://newdb.net/fssp/api) — бюджетная альтернатива, 2 ₽/запрос, 100 free.
-- **api-cloud** (https://api-cloud.ru/api/fssp.php) — per-request оплата.
-
-### 3. Конфиг
-
-Создай `.env` в рабочей директории (или передай переменные через MCP-конфиг):
-
-```ini
-MCP_FSSP_PROVIDER=damia
-MCP_FSSP_DAMIA_KEY=ваш_ключ_от_Damia
-```
-
-Полный список переменных — см. [`.env.example`](.env.example).
-
-### 4. Подключить к Cursor
-
-Открой `~/.cursor/mcp.json` (или Settings → MCP) и добавь:
+Для Cursor (`~/.cursor/mcp.json`) или Claude Desktop (`claude_desktop_config.json`)
+добавьте блок в существующую конфигурацию. Пример рассчитан на уже выданный ключ
+Atomno для ФССП.
 
 ```json
 {
@@ -79,98 +50,54 @@ MCP_FSSP_DAMIA_KEY=ваш_ключ_от_Damia
       "command": "uvx",
       "args": ["atomno-mcp-fssp"],
       "env": {
-        "MCP_FSSP_PROVIDER": "damia",
-        "MCP_FSSP_DAMIA_KEY": "ваш_ключ"
+        "MCP_FSSP_PROVIDER": "atomno_pro",
+        "MCP_FSSP_ATOMNO_API_KEY": "<ранее выданный ключ для ФССП>"
       }
     }
   }
 }
 ```
 
-Перезапусти Cursor. Теперь AI-агент может вызывать `fssp.check_individual_debts(...)`, `fssp.check_legal_entity_debts(...)` и `fssp.get_proceeding_details(...)`.
+Для собственного совместимого ключа DaMIA задайте `MCP_FSSP_PROVIDER=damia` и
+`MCP_FSSP_DAMIA_KEY` в блоке `env`. Клиент читает окружение процесса.
+Файл [`.env.example`](.env.example) служит справочником переменных.
 
-### 5. Подключить к Claude Desktop
+`atomno-mcp-fssp --check-config` проверяет локальную настройку. Фактический
+доступ к источнику подтверждает ответ на запрос.
 
-Открой `claude_desktop_config.json` и добавь:
-
-```json
-{
-  "mcpServers": {
-    "fssp": {
-      "command": "uvx",
-      "args": ["atomno-mcp-fssp"],
-      "env": {
-        "MCP_FSSP_PROVIDER": "damia",
-        "MCP_FSSP_DAMIA_KEY": "ваш_ключ"
-      }
-    }
-  }
-}
-```
-
-## Доступные инструменты
+## Инструменты
 
 | Инструмент | Назначение |
 |---|---|
-| `ping` | Проверка готовности сервера и текущего провайдера. |
-| `check_individual_debts(fio, birth_date, region?)` | Список открытых ИП по физ.лицу. |
-| `check_legal_entity_debts(inn?, ogrn?)` | Список открытых ИП по юр.лицу или ИП-предпринимателю. |
-| `get_proceeding_details(proceeding_id)` | Детальная карточка одного ИП по номеру. |
+| `ping` | Версия, выбранный адаптер и состояние локальной настройки. |
+| `check_individual_debts(fio, birth_date, region?)` | Исполнительные производства физлица по ФИО и дате рождения. |
+| `check_legal_entity_debts(inn?, ogrn?)` | Исполнительные производства компании или ИП по ИНН либо ОГРН/ОГРНИП. |
+| `get_proceeding_details(proceeding_id)` | Карточка одного исполнительного производства по номеру. |
+| `check_debtor_wanted(fio, birth_date)` | Отдельная проверка по банку розыска должников. При недоступном источнике используйте официальный банк розыска вручную. |
 
-В Pro-версии (Phase 3+, требует `ATOMNO_API_KEY`):
-
-- `summarize_debts(...)` — AI-summary долгов с категоризацией и risk-score.
-- `monitor_debts_changes(...)` — подписка на изменения с webhook/Telegram-алёртами.
+`not_found=true` означает, что источник явно сообщил об отсутствии записей.
+Ошибка доступа или источника означает, что проверка не выполнена.
 
 ## Переменные окружения
 
-| Переменная | Назначение | По умолчанию |
-|---|---|---|
-| `MCP_FSSP_PROVIDER` | Провайдер: `damia` / `checko` / `newdb` / `api_cloud` / `self_parser` / `atomno_pro` | `damia` |
-| `MCP_FSSP_DAMIA_KEY` | Ключ Damia API-ФССП | — |
-| `MCP_FSSP_CHECKO_KEY` | Ключ Checko v2 | — |
-| `MCP_FSSP_NEWDB_KEY` | Ключ NewDB | — |
-| `MCP_FSSP_API_CLOUD_KEY` | Ключ api-cloud.ru | — |
-| `ATOMNO_API_KEY` | Ключ Pro-режима (api.atomno-mcp.ru/fssp/) | — |
-| `ATOMNO_API_BASE` | URL Pro-backend | `https://api.atomno-mcp.ru/mcp-fssp/v1` |
-| `MCP_FSSP_HTTP_TIMEOUT` | Таймаут одного запроса в секундах | `15` |
-| `MCP_FSSP_RPS` | Лимит запросов в минуту со стороны клиента | `30` |
-| `MCP_FSSP_USER_AGENT` | User-Agent для запросов | `mcp-fssp/0.1 (...)` |
-| `MCP_FSSP_AUDIT_DB` | Путь к SQLite-аудит-логу | `./audit.sqlite` |
-| `MCP_FSSP_LOG_LEVEL` | Уровень логов: `DEBUG`/`INFO`/`WARNING`/`ERROR` | `INFO` |
+| Переменная | Назначение |
+|---|---|
+| `MCP_FSSP_PROVIDER` | Выбор адаптера. `atomno_pro` по умолчанию, `damia` для прежнего API-ФССП DaMIA. |
+| `MCP_FSSP_ATOMNO_API_KEY` | Ранее выданный действующий ключ Atomno для ФССП. Поддерживается прежнее имя `ATOMNO_API_KEY`. |
+| `MCP_FSSP_ATOMNO_API_BASE` | Адрес размещённого API. По умолчанию `https://api.atomno-mcp.ru/mcp-fssp/v1`. Поддерживается прежнее имя `ATOMNO_API_BASE`. |
+| `MCP_FSSP_DAMIA_KEY` | Собственный совместимый ключ прежнего API-ФССП DaMIA. |
+| `MCP_FSSP_HTTP_TIMEOUT` | Таймаут в секундах. По умолчанию 15. |
+| `MCP_FSSP_USER_AGENT` | Необязательный User-Agent. |
+| `MCP_FSSP_AUDIT_DB` | Путь к локальному SQLite-аудиту. По умолчанию `./audit.sqlite`. |
+| `MCP_FSSP_LOG_LEVEL` | Уровень журнала. По умолчанию INFO. |
 
-## Безопасность и ПДн
+## Использование сведений
 
-- ПДн (ФИО, дата рождения) **не сохраняются** в plain-text. Audit-лог хранит только `sha256(fio_lower + birth_date)`.
-- Согласно [229-ФЗ ст. 6.1](https://www.consultant.ru/document/cons_doc_LAW_71450/), сведения из банка данных исполнительных производств являются **открытыми** и доступны без согласия должника.
-- Тем не менее, при использовании в коммерческих целях оператор обязан соблюдать [152-ФЗ](https://www.consultant.ru/document/cons_doc_LAW_61801/). Использование в законных целях (например, due-diligence перед сделкой, скоринг по согласию заёмщика) — на стороне пользователя.
-
-## Disclaimer
-
-Сервис — **агрегатор и удобный интерфейс над публичными данными ФССП** (229-ФЗ ст. 6.1). **Не аффилирован с ФССП России**, Damia, Checko, NewDB, api-cloud и другими провайдерами. Используется на ваш риск.
-
-Информация, возвращаемая инструментами, носит **справочный характер** и не заменяет официальные документы, выдаваемые ФССП. Авторы не отвечают за актуальность, полноту и точность данных провайдеров. Ответственность за законность использования сведений (в т.ч. соблюдение 152-ФЗ при обработке ПДн) — на пользователе.
-
-При принятии юридически значимых решений (например, об отказе в кредите) необходимо запрашивать первичные документы у самого должника или через официальные каналы (запрос в подразделение приставов).
-
-## Roadmap
-
-- **v0.1** (текущая) — Phase 0 scaffold + Damia-провайдер + `check_individual_debts`.
-- **v0.2** — multi-provider (+Checko, NewDB, api-cloud), `check_legal_entity_debts`, `get_proceeding_details`, локальный кэш L1.
-- **v0.3+** — `self_parser` через CAPTCHA-solver.
-- **v0.5** — интеграция с Pro-backend (`api.atomno-mcp.ru/fssp/`): `summarize_debts`, `monitor_debts_changes`, кэш L2 на 30 дней, fallback по 3 провайдерам.
-
-Документация по инструментам и переменным окружения — в этом README и в [CHANGELOG.md](CHANGELOG.md). После публикации — также на GitHub: `atomno-mcp/mcp-fssp`.
+ФИО и дата рождения передаются выбранному источнику при запросе о физлице.
+Идентификатор запроса в локальном аудите хэшируется. Обрабатывайте персональные
+данные на законном основании. Сведения клиента носят справочный характер.
+Для юридически значимых решений сверяйте их с первичными документами ФССП.
 
 ## Лицензия
 
 [MIT](LICENSE) © 2026 atomno.
-
-Pro-backend (`atomno-mcp/mcp-fssp-server`) — **запланирован на Phase 2** (приватный hosted-сервис с проприетарной лицензией). Open-клиент полностью функционален без него — пользователь подставляет свой ключ любого из 4 коммерческих провайдеров.
-
-## Ссылки
-
-- Спецификация ФССП API (исторически): [api-ip.fssp.gov.ru](https://api-ip.fssp.gov.ru) (отключён с 10.03.2022).
-- Web-сервис ФССП: [fssp.gov.ru/iss/ip](https://fssp.gov.ru/iss/ip).
-- Каталог MCP: [glama.ai/mcp/servers](https://glama.ai/mcp/servers).
-- MCP-спецификация: [modelcontextprotocol.io](https://modelcontextprotocol.io/spec).

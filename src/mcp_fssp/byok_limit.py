@@ -7,6 +7,7 @@ from datetime import date
 from .audit_db import AuditDb
 from .config import Config
 from .errors import RateLimitedError
+from .person_notice import FSSP_DEBTS_URL
 
 DEFAULT_BYOK_DAILY_LIMIT = 10
 
@@ -24,13 +25,8 @@ async def enforce_byok_daily_limit(
     count = await audit.get_byok_daily_count(today)
     if count >= limit:
         raise RateLimitedError(
-            (
-                f"Дневной лимит open-клиента без Atomno API-ключа исчерпан "
-                f"({limit} запросов/сутки). "
-                "Получите MCP_FSSP_ATOMNO_API_KEY на https://atomno-mcp.ru/pricing "
-                "или напишите hello@atomno.ru."
-            ),
-            hint="MCP_FSSP_PROVIDER=atomno_pro + MCP_FSSP_ATOMNO_API_KEY — рекомендуемый путь.",
+            f"Дневной лимит запросов клиента через DaMIA исчерпан ({limit} запросов/сутки).",
+            hint=f"Повторите в другой день или проверьте вручную на {FSSP_DEBTS_URL}",
             details={"limit": limit, "used": count, "date": today},
         )
     await audit.increment_byok_daily_count(today)

@@ -29,20 +29,20 @@ class ServiceContext:
         *,
         config: Config,
         audit: AuditDb,
-        provider: "AbstractProviderClient",
+        provider: AbstractProviderClient,
     ) -> None:
         self.config = config
         self.audit = audit
         self.provider = provider
 
     @classmethod
-    def from_env(cls) -> "ServiceContext":
+    def from_env(cls) -> ServiceContext:
         config = Config.from_env()
         audit = AuditDb(config.audit_db_path)
         provider = make_provider(config)
         return cls(config=config, audit=audit, provider=provider)
 
-    async def __aenter__(self) -> "ServiceContext":
+    async def __aenter__(self) -> ServiceContext:
         await self.audit.init()
         return self
 

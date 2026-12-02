@@ -9,7 +9,7 @@ latency_ms, error_code. Никакого ФИО / ИНН / ОГРН в plain-tex
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
@@ -95,7 +95,7 @@ class AuditDb:
                  found_count, latency_ms, error_code, error_message)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
-                datetime.now(tz=timezone.utc).isoformat(),
+                datetime.now(tz=UTC).isoformat(),
                 tool_name,
                 query_hash,
                 provider,

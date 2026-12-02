@@ -1,9 +1,8 @@
-"""Реализации провайдеров (Damia / Checko / NewDB / api-cloud / self-parser /
-atomno-pro). См. SPEC §5 и §7.2.
-"""
+"""Фабрика адаптеров размещённого API Atomno и прежнего API-ФССП DaMIA."""
 
 from __future__ import annotations
 
+from ..client_base import AbstractProviderClient
 from ..config import Config
 from ..constants import (
     PROVIDER_API_CLOUD,
@@ -14,7 +13,7 @@ from ..constants import (
     PROVIDER_SELF_PARSER,
 )
 from ..errors import NotImplementedInPhase
-from ..client_base import AbstractProviderClient
+from ..person_notice import FSSP_DEBTS_URL
 from .atomno_pro import AtomnoProProvider
 from .damia import DamiaProvider
 
@@ -34,12 +33,8 @@ def make_provider(config: Config) -> AbstractProviderClient:
         PROVIDER_SELF_PARSER,
     ):
         raise NotImplementedInPhase(
-            f"Провайдер '{config.provider}' будет реализован в Phase 2 "
-            f"(см. SPEC §10 roadmap).",
-            hint=(
-                "В v0.1.1 рекомендуется MCP_FSSP_PROVIDER=atomno_pro + "
-                "MCP_FSSP_ATOMNO_API_KEY. BYOK Damia: MCP_FSSP_PROVIDER=damia."
-            ),
+            f"Адаптер провайдера '{config.provider}' в этом клиенте отсутствует.",
+            hint=f"Проверьте вручную в банке данных ФССП {FSSP_DEBTS_URL}",
             details={"provider": config.provider, "phase": 2},
         )
 

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
+from pydantic import ValidationError
 
 from mcp_fssp.schemas import (
     CheckDebtsResponse,
@@ -16,7 +17,7 @@ from mcp_fssp.schemas import (
 
 
 def _now() -> datetime:
-    return datetime.now(tz=timezone.utc)
+    return datetime.now(tz=UTC)
 
 
 class TestProceeding:
@@ -67,7 +68,7 @@ class TestProceeding:
         assert p.amount_remaining_rub is None
 
     def test_invalid_status_rejected(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError, match="status"):
             Proceeding(
                 id="1/1/1-ИП",
                 subject_text="x",

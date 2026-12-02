@@ -23,7 +23,7 @@ _PROCEEDING_ID_RE = re.compile(PROCEEDING_ID_PATTERN)
 
 
 async def get_proceeding_details(
-    ctx: "ServiceContext",
+    ctx: ServiceContext,
     *,
     proceeding_id: str,
 ) -> ProceedingDetails:

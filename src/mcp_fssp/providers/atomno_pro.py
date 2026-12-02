@@ -1,8 +1,4 @@
-"""Hosted Pro-провайдер (api.atomno-mcp.ru/mcp-fssp/v1).
-
-Тонкий HTTP-клиент по образцу mcp-sudact. Пока backend в разработке —
-возвращает понятную ошибку «coming soon».
-"""
+"""Клиент размещённого API ФССП для ранее выданных ключей."""
 
 from __future__ import annotations
 
@@ -14,14 +10,11 @@ import httpx
 from ..client_base import AbstractProviderClient
 from ..constants import PROVIDER_ATOMNO_PRO
 from ..errors import NotImplementedInPhase, ProRequiredError
+from ..person_notice import FSSP_DEBTS_URL, FSSP_WANTED_URL
 from ..schemas import CheckDebtsResponse, DebtorWantedResponse, ProceedingDetails
 
-
-_COMING_SOON = (
-    "Hosted API ФССП ещё в разработке. "
-    "Напишите hello@atomno.ru для раннего доступа. "
-    "Для пилотов: MCP_FSSP_PROVIDER=damia + MCP_FSSP_DAMIA_KEY "
-    "(fair-use: до 10 запросов/сутки без корпоративного ключа)."
+_HOSTED_UNAVAILABLE = (
+    "Размещённый источник ФССП не вернул данные. Проверка не выполнена."
 )
 
 
@@ -45,11 +38,15 @@ class AtomnoProProvider(AbstractProviderClient):
             headers=headers,
         )
 
-    def _require_key(self) -> None:
+    def _require_key(self, manual_url: str) -> None:
         if not self._config.hosted_api_key:
             raise ProRequiredError(
-                "Не задан MCP_FSSP_ATOMNO_API_KEY для провайдера atomno_pro.",
-                hint="Получите ключ: https://atomno-mcp.ru/pricing или hello@atomno.ru",
+                "Размещённый источник ФССП не настроен. Проверка не выполнена.",
+                hint=(
+                    "Если у вас уже есть действующий ключ Atomno для ФССП, задайте "
+                    "MCP_FSSP_ATOMNO_API_KEY. Новые подключения Atomno для ФССП пока "
+                    f"недоступны. Проверьте вручную в банке данных ФССП {manual_url}"
+                ),
                 details={"env_var": "MCP_FSSP_ATOMNO_API_KEY"},
             )
 
@@ -97,30 +94,32 @@ class AtomnoProProvider(AbstractProviderClient):
         return CheckDebtsResponse.model_validate(data)
 
     async def _post_json(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
-        self._require_key()
+        manual_url = FSSP_WANTED_URL if path == "/debtor-wanted" else FSSP_DEBTS_URL
+        self._require_key(manual_url)
+        manual_hint = f"Проверьте вручную в банке данных ФССП {manual_url}"
         try:
             resp = await self._client.post(path, json=payload)
         except httpx.HTTPError as exc:
             raise NotImplementedInPhase(
-                _COMING_SOON,
-                hint="hello@atomno.ru",
+                _HOSTED_UNAVAILABLE,
+                hint=manual_hint,
                 details={"path": path, "reason": type(exc).__name__},
             ) from exc
         if resp.status_code in (404, 501, 502, 503):
             raise NotImplementedInPhase(
-                _COMING_SOON,
-                hint="hello@atomno.ru",
+                _HOSTED_UNAVAILABLE,
+                hint=manual_hint,
                 details={"path": path, "http_status": resp.status_code},
             )
         if resp.status_code >= 400:
             raise NotImplementedInPhase(
-                _COMING_SOON,
+                "Размещённый источник ФССП отклонил запрос. Проверка не выполнена.",
                 details={"path": path, "http_status": resp.status_code},
             )
         try:
             return resp.json()
         except ValueError as exc:
             raise NotImplementedInPhase(
-                _COMING_SOON,
+                _HOSTED_UNAVAILABLE,
                 details={"path": path, "reason": "invalid_json"},
             ) from exc

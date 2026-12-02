@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -151,7 +151,7 @@ class CheckDebtsResponse(_Base):
     )
     proceedings: list[Proceeding] = Field(default_factory=list)
     fetched_at: datetime = Field(
-        default_factory=lambda: datetime.now(tz=timezone.utc)
+        default_factory=lambda: datetime.now(tz=UTC)
     )
     source: ProviderName
     source_registry_ru: str | None = None
@@ -169,7 +169,7 @@ class ProceedingDetails(_Base):
     proceeding: Proceeding
     documents: list[dict[str, Any]] = Field(default_factory=list)
     fetched_at: datetime = Field(
-        default_factory=lambda: datetime.now(tz=timezone.utc)
+        default_factory=lambda: datetime.now(tz=UTC)
     )
     source: ProviderName
 
@@ -229,7 +229,7 @@ class DebtorWantedResponse(_Base):
     )
     records: list[WantedRecord] = Field(default_factory=list)
     fetched_at: datetime = Field(
-        default_factory=lambda: datetime.now(tz=timezone.utc)
+        default_factory=lambda: datetime.now(tz=UTC)
     )
     source: ProviderName
     source_url: str = Field(
