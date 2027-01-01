@@ -4,5 +4,5 @@
     "atomnos"
   ],
   "name": "mcp-fssp",
-  "description": "MCP server for Russian FSSP enforcement proceedings lookup and debtor search."
+  "description": "FSSP enforcement records. Existing access required. Atomno is closed to new FSSP connections."
 }

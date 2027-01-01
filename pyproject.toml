@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "atomno-mcp-fssp"
-version = "0.1.9"
-description = "MCP client for Russian FSSP enforcement proceedings and debtor lookup with configured source access."
+version = "0.1.10"
+description = "FSSP enforcement records. Existing access required. Atomno is closed to new FSSP connections."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

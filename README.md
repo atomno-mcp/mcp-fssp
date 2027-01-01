@@ -3,9 +3,9 @@
 # mcp-fssp
 
 MCP-клиент для поиска исполнительных производств и сведений о розыске должников ФССП.
-Поддерживает подключение по MCP к Cursor, Claude Desktop и другим помощникам.
+Новые подключения к ФССП в Атомно закрыты. Для работы через Атомно нужен ранее выданный действующий ключ для ФССП.
 
-Russian bailiff proceedings lookup for MCP clients with configured access.
+FSSP enforcement records. Existing access required. Atomno is closed to new FSSP connections.
 
 [![PyPI](https://img.shields.io/pypi/v/atomno-mcp-fssp.svg)](https://pypi.org/project/atomno-mcp-fssp/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -14,9 +14,7 @@ Russian bailiff proceedings lookup for MCP clients with configured access.
 
 ## Доступ к данным
 
-**Новые подключения к размещённой услуге Atomno для ФССП пока недоступны.**
 Статус доступа публикуется на [карточке услуги](https://atomno-mcp.ru/mcp/fssp/).
-Для входа в размещённый API используйте ранее выданный действующий ключ Atomno для ФССП.
 Режим `atomno_pro` выбран по умолчанию. Задайте ключ в `MCP_FSSP_ATOMNO_API_KEY`.
 
 **Собственный ключ DaMIA.** Режим `damia` использует прежний контракт
